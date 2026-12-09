@@ -1,0 +1,39 @@
+#posts{
+    display: flex;
+    gap: 30vh;
+    justify-content: center;
+    background-color: gray;
+    padding: 100px;
+    max-width: 800px;
+    margin: auto;
+    color: white;
+    border-radius: 20px;
+}
+article{
+    border: 1px solid white;
+    padding: 10vh;
+    padding-right: 20vh;
+    padding-left: 20vh;
+    border-radius: 5px;
+}
+.reg{
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    max-width: 600px;
+    margin: auto;
+}
+@media screen and (max-width:768px) {
+    #posts{
+    display: flex;
+    flex-direction: column;
+    gap: 15vh;
+    justify-content: center;
+    background-color: gray;
+    padding: 50px;
+    max-width: 600px;
+    margin: auto;
+    color: white;
+    border-radius: 20px;
+}
+}

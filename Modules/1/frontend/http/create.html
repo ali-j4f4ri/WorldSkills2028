@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Post</title>
+</head>
+<body>
+
+    <h1>Create a new post</h1>
+
+    <form id="postForm">
+
+        <input
+            type="text"
+            id="title"
+            placeholder="Post title"
+            required
+        >
+
+        <br><br>
+
+        <input
+            type="text"
+            id="author"
+            placeholder="Author name"
+            required
+        >
+
+        <br><br>
+
+        <textarea
+            id="content"
+            placeholder="Write your post..."
+            required
+        ></textarea>
+
+        <br><br>
+
+        <button type="submit">Create Post</button>
+
+    </form>
+
+    <p id="result"></p>
+
+    <script src="create.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register</title>
+    <link rel="stylesheet" href="../src/style.css">
+</head>
+<body>
+    <form method="post" class="reg">
+        <label for="email">Email:</label>
+        <input type="email" name="email" id="email">
+        <br>
+        <label for="username">Username:</label>
+        <input type="text" name="username" id="username">
+        <br>
+        <label for="password">Password:</label>
+        <input type="password" name="password" id="password">
+        <br>
+        <button type="submit">Register</button>
+    </form>
+
+    <script>
+        const form = document.querySelector(".reg");
+        const username = document.getElementById("username").value;
+        const password = document.getElementById("password").value;
+        const email = document.getElementById("email").value;
+
+
+        form.addEventListener("submit",(event)=>{
+            event.preventDefault();
+            register();
+        })
+
+        async function register(){
+            try{
+                const response = await fetch("../../backend/http/register.php",{
+                    method: "POST",
+
+                    headers:{
+                        "Content-Type":"application/json"
+                    },
+                    body: JSON.stringify({
+                        username:username,
+                        email:email,
+                        password:password
+                    })
+                });
+                const result = document.createElement("h1");
+                document.body.appendChild(result);
+                result.innerText = "Success!";
+                if(!response.ok){
+                    console.log("error has raised");
+                }
+            } catch(error){
+                console.error("Login Error:", error);
+            }
+        }
+    </script>
+</body>
+</html>
