@@ -38,7 +38,12 @@ async function login() {
             body: JSON.stringify(payload)
         });
 
-        const data = await response.json();
+        const raw = await response.text();
+
+        console.log("Status:", response.status);
+        console.log("Raw response:", raw);
+
+        const data = JSON.parse(raw);
 
         console.log("HTTP Status:", response.status);
         console.log("Server Response:", data);
@@ -56,3 +61,4 @@ async function login() {
         result.textContent = error.message;
     }
 }
+

@@ -2,6 +2,7 @@
 require_once __DIR__ . "/conf/Database.php";
 
 class Api{
+
     public function register(){
         header("Content-Type: application/json; charset=UTF-8");
 
@@ -66,10 +67,25 @@ class Api{
     }
 
 
-    public function login(){
+    public function login() {
 
         header("Content-Type: application/json; charset=UTF-8");
 
+        session_start();
+
+        // Check existing session
+        if (isset($_SESSION["user_id"])) {
+            http_response_code(409);
+
+            echo json_encode([
+                "status" => "error",
+                "message" => "You are already logged in"
+            ]);
+
+            return;
+        }
+
+        // Check request method
         if ($_SERVER["REQUEST_METHOD"] !== "POST") {
             http_response_code(405);
 
@@ -84,6 +100,7 @@ class Api{
         $db = new Database();
         $pdo = $db->connection();
 
+        // Read JSON
         $input = file_get_contents("php://input");
         $data = json_decode($input, true);
 
@@ -92,17 +109,17 @@ class Api{
 
             echo json_encode([
                 "status" => "error",
-                "message" => "JSON is Invalid",
-                "debug" => json_last_error_msg()
+                "message" => "Invalid JSON"
             ]);
 
             return;
         }
 
-        $username = $data["username"] ?? null;
-        $password = $data["password"] ?? null;
+        $username = trim($data["username"] ?? "");
+        $password = $data["password"] ?? "";
 
-        if (!$username || !$password) {
+        // Validate fields
+        if ($username === "" || $password === "") {
             http_response_code(422);
 
             echo json_encode([
@@ -113,12 +130,14 @@ class Api{
             return;
         }
 
+        // Find user
         $sql = "SELECT * FROM users WHERE user = ?";
         $stmt = $pdo->prepare($sql);
         $stmt->execute([$username]);
 
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
+        // Verify password
         if (!$user || !password_verify($password, $user["password"])) {
             http_response_code(401);
 
@@ -130,11 +149,17 @@ class Api{
             return;
         }
 
+
+        session_regenerate_id(true);
+
+        $_SESSION["user_id"] = $user["id"];
+        $_SESSION["username"] = $user["user"];
+
         http_response_code(200);
 
         echo json_encode([
             "status" => "success",
-            "message" => "Login is OK",
+            "message" => "Login successful",
             "data" => [
                 "id" => $user["id"],
                 "username" => $user["user"],
@@ -221,5 +246,71 @@ class Api{
 
 
         }
+    }
+
+    public function check_auth() {
+
+        header("Content-Type: application/json; charset=UTF-8");
+
+        session_start();
+
+        if (!isset($_SESSION["user_id"])) {
+
+            http_response_code(401);
+
+            echo json_encode([
+                "status" => "error",
+                "message" => "You are not logged in"
+            ]);
+
+            return;
+        }
+
+        http_response_code(200);
+
+        echo json_encode([
+            "status" => "success",
+            "message" => "You are logged in",
+            "data" => [
+                "user_id" => $_SESSION["user_id"],
+                "username" => $_SESSION["username"]
+            ]
+        ]);
+    }
+
+    public function logout() {
+
+        header("Content-Type: application/json; charset=UTF-8");
+
+        session_start();
+
+        // Clear session data
+        $_SESSION = [];
+
+        // Delete session cookie
+        if (ini_get("session.use_cookies")) {
+
+            $params = session_get_cookie_params();
+
+            setcookie(
+                session_name(),
+                "",
+                time() - 42000,
+                $params["path"],
+                $params["domain"],
+                $params["secure"],
+                $params["httponly"]
+            );
+        }
+
+        // Destroy session
+        session_destroy();
+
+        http_response_code(200);
+
+        echo json_encode([
+            "status" => "success",
+            "message" => "Logged out successfully"
+        ]);
     }
 }
